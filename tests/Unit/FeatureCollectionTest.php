@@ -35,7 +35,7 @@ final class FeatureCollectionTest extends TestCase
 
     public static function fixtures(): array
     {
-        return ['search' => ['search.json'], 'reverse' => ['reverse.json'], 'empty' => ['empty.json']];
+        return ['search' => ['search.json'], 'search poi' => ['search-poi.json'], 'reverse' => ['reverse.json'], 'empty' => ['empty.json']];
     }
 
     public function test_features_are_mapped(): void
@@ -69,15 +69,53 @@ final class FeatureCollectionTest extends TestCase
         self::assertSame(5394, $municipality->population);
     }
 
-    public function test_unknown_feature_types_are_skipped(): void
+    public function test_points_of_interest_are_mapped(): void
+    {
+        $collection = FeatureCollection::fromArray(self::fixtureArray('search-poi.json'));
+        $poi = $collection->first();
+
+        self::assertSame('Base Adresse Nationale, Licence Ouverte / Open Licence version 2.0 ; Wikidata, CC0 1.0', $collection->attribution);
+        self::assertSame('wikidata:Q1500472', $poi?->id);
+        self::assertSame(FeatureType::Poi, $poi->type);
+        self::assertSame('wikidata', $poi->source);
+        self::assertSame('Pointe du Raz', $poi->name);
+        self::assertSame('29168', $poi->citycode);
+        self::assertSame('53', $poi->regionCode);
+        self::assertSame(0.59708, $poi->importance);
+        self::assertNull($poi->housenumber);
+        self::assertNull($poi->street);
+        self::assertNull($poi->population);
+    }
+
+    /**
+     * @dataProvider unknownFeatures
+     */
+    #[DataProvider('unknownFeatures')]
+    public function test_unknown_features_are_skipped(callable $alter): void
     {
         $data = self::fixtureArray('search.json');
-        $data['features'][0]['properties']['type'] = 'poi';
+        $alter($data['features'][0]['properties']);
 
         $collection = FeatureCollection::fromArray($data);
 
         self::assertCount(2, $collection);
         self::assertSame('ban:80721_0270', $collection->first()?->id);
+    }
+
+    public static function unknownFeatures(): array
+    {
+        return [
+            'unknown type' => [static function (array &$properties) {
+                $properties['type'] = 'zone';
+            }],
+            'unknown source' => [static function (array &$properties) {
+                $properties['source'] = 'osm';
+            }],
+            'unknown type without source' => [static function (array &$properties) {
+                $properties['type'] = 'zone';
+                unset($properties['source']);
+            }],
+        ];
     }
 
     public function test_empty_collection(): void
@@ -116,6 +154,9 @@ final class FeatureCollectionTest extends TestCase
             }],
             'feature without properties' => [static function (array &$data) {
                 unset($data['features'][0]['properties']);
+            }],
+            'source missing' => [static function (array &$data) {
+                unset($data['features'][0]['properties']['source']);
             }],
             'label missing' => [static function (array &$data) {
                 unset($data['features'][0]['properties']['label']);

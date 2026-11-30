@@ -49,8 +49,8 @@
       "additionalProperties": false,
       "required": ["id", "type", "label", "name", "postcode", "city", "country_code", "score", "source"],
       "properties": {
-        "id": { "type": "string", "pattern": "^ban:.+$" },
-        "type": { "enum": ["address", "street", "locality", "municipality"] },
+        "id": { "type": "string", "pattern": "^(ban|wikidata):.+$" },
+        "type": { "enum": ["address", "street", "locality", "municipality", "poi"] },
         "label": { "type": "string", "minLength": 1 },
         "name": { "type": "string", "minLength": 1 },
         "housenumber": { "type": "string", "minLength": 1 },
@@ -65,7 +65,7 @@
         "country_code": { "const": "FR" },
         "score": { "type": "number", "minimum": 0, "maximum": 1 },
         "distance": { "type": "number", "minimum": 0 },
-        "source": { "const": "ban" },
+        "source": { "enum": ["ban", "wikidata"] },
         "population": { "type": "integer", "minimum": 0 },
         "importance": { "type": "number", "minimum": 0 }
       }

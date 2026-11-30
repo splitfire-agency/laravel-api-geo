@@ -8,4 +8,5 @@ enum FeatureType: string
     case Street = 'street';
     case Locality = 'locality';
     case Municipality = 'municipality';
+    case Poi = 'poi';
 }

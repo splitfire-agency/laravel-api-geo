@@ -48,17 +48,18 @@ foreach ($results as $feature) {
     $feature->citycode;           // 80021, ou null
 }
 
-$results->attribution;            // licence de la BAN, à afficher
+$results->attribution;            // licences des sources, à afficher
 $results->meta->requestId;        // X-Request-Id, pour corréler avec les journaux de la passerelle
 $results->meta->rateLimit?->remaining;
 ```
 
 - `SearchQuery` accepte `limit`, `autocomplete`, `type`, `postcode`, `citycode`, `departmentCode`, `regionCode` et `near`. `autocomplete(false)` convient au géocodage d'une adresse complète.
+- Sans `type`, search et reverse renvoient aussi des lieux d'intérêt tirés de Wikidata : `type` vaut `FeatureType::Poi`, `source` vaut `wikidata`, sans `housenumber` ni `street`. `type(FeatureType::Poi)` ne renvoie qu'eux.
 - Une requête est validée à sa construction, avec les règles du contrat : une valeur refusée lève `InvalidQuery` sans appel, donc sans consommer de quota.
 - Les coordonnées sont tronquées comme le fait geo : 3 décimales pour `near`, 4 pour `reverse`.
 - Zéro résultat n'est pas une erreur : `$results->isEmpty()`.
-- Un résultat d'un type que cette version ne connaît pas est écarté.
-- `Feature::$id` change à chaque publication de la BAN : il ne doit pas être conservé.
+- Un résultat d'un type ou d'une source que cette version ne connaît pas est écarté.
+- `Feature::$id` n'est pas pérenne (publication de la BAN, sélection des lieux d'intérêt) : il ne doit pas être conservé.
 - `ApiGeo::withRequestId($id)` renvoie un client qui transmet cet identifiant. Un identifiant que la passerelle remplacerait (vide, plus de 128 caractères, hors ASCII imprimable) n'est pas transmis : elle en génère un.
 
 ## Erreurs

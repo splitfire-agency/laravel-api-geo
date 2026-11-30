@@ -1,0 +1,27 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "Base Adresse Nationale, Licence Ouverte / Open Licence version 2.0 ; Wikidata, CC0 1.0",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-4.741111, 48.040278] },
+      "properties": {
+        "id": "wikidata:Q1500472",
+        "type": "poi",
+        "label": "Pointe du Raz 29770 Plogoff",
+        "name": "Pointe du Raz",
+        "postcode": "29770",
+        "city": "Plogoff",
+        "citycode": "29168",
+        "department_code": "29",
+        "department": "Finistère",
+        "region_code": "53",
+        "region": "Bretagne",
+        "country_code": "FR",
+        "score": 0.9633709090909091,
+        "source": "wikidata",
+        "importance": 0.59708
+      }
+    }
+  ]
+}
