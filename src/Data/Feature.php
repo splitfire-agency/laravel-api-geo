@@ -8,8 +8,10 @@ use Splitfire\ApiGeo\Internal\Payload;
 
 final readonly class Feature implements JsonSerializable
 {
+    private const SOURCES = ['ban', 'wikidata'];
+
     public function __construct(
-        /** Changes with each BAN release: do not store it. */
+        /** Not stable across data releases: do not store it. */
         public string $id,
         public FeatureType $type,
         public Coordinates $coordinates,
@@ -36,8 +38,8 @@ final readonly class Feature implements JsonSerializable
     {
         $properties = Payload::object($data, 'properties');
         $type = FeatureType::tryFrom(Payload::string($properties, 'type'));
-        // The contract may add types; clients must skip the ones they do not know.
-        if ($type === null) {
+        // The contract may add types and sources; clients must skip the ones they do not know.
+        if ($type === null || ! in_array(Payload::string($properties, 'source'), self::SOURCES, true)) {
             return null;
         }
 
